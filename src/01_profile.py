@@ -103,6 +103,19 @@ def main():
     last_mod_date = ph["modification_date"].max()
     print(f"Latest modification date in PH.txt: {last_mod_date}")
 
+    # IBTrACS
+    # Read the units row (the file's second line) for SEASON, LAT, LON, USA_WIND and TOKYO_WIND
+    units = pd.read_csv(TRACKS, nrows=1)
+    print(f"Columns: {len(units.columns)}")
+    print(f"Units: {units.loc[0, ['SEASON', 'LAT', 'LON', 'USA_WIND', 'TOKYO_WIND']].to_dict()}")
+
+    # Read the tracks, then counting rows, storms (SID) and track types
+    tracks = pd.read_csv(TRACKS, skiprows=[1], usecols=TRACK_COLS, keep_default_na=False, na_values=[" ", ""], low_memory=False)
+    print(f"Total rows: {len(tracks):,}")
+    print(f"Unique storms (SID): {tracks['SID'].nunique():,}")
+    print(f"First season: {tracks['SEASON'].min()}, last season: {tracks['SEASON'].max()}")
+    print(f"Rows per track type:\n{tracks['TRACK_TYPE'].value_counts().to_dict()}")
+
 
 if __name__ == "__main__":
     main()
