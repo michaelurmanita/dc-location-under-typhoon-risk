@@ -92,21 +92,16 @@ def main():
     # GeoNames
     with zipfile.ZipFile(os.path.join(RAW, ZIP)) as z: # This will list the files inside the zip with sizes and dates
         for info in z.infolist():
-            print(f"{info.filename}: {info.file_size:,} bytes, modified on {info.date_time}")
+            print(f"{info.filename}: {info.file_size:,} bytes, modified on {info.date_time[:3]}")
         with z.open("PH.txt") as f:
             ph = pd.read_csv(f, sep="\t", header=None, names=COLS, dtype=str, keep_default_na=False, quoting=3)
-            print(ph.shape)
-            # Filtering out administrative levels based on feature_code
-            is_adm = ph["feature_code"].str
-            print(f)
-            adm1 = (ph["feature_code"] == "ADM1")
-            adm2 = (ph["feature_code"] == "ADM2")
-            adm3 = (ph["feature_code"] == "ADM3")
-            print(f"Counts of ADM1 rows: {adm1.value_counts()}, ADM2 rows: {adm2.value_counts()}, ADM3 rows: {adm3.value_counts()}")
-
-            # Latest modification date
-            last_mod_date = ph["modification_date"].max()
-            print(f"Latest modification date in PH.txt: {last_mod_date}")
+    print(ph.shape)
+    # Filtering out administrative levels based on feature_code
+    adm_counts = ph["feature_code"][ph["feature_code"].isin(["ADM1", "ADM2", "ADM3"])].value_counts().sort_index()
+    print(f"Counts of ADM1, ADM2, and ADM3 rows:\n{adm_counts.to_dict()}")
+    # Latest modification date
+    last_mod_date = ph["modification_date"].max()
+    print(f"Latest modification date in PH.txt: {last_mod_date}")
 
 
 if __name__ == "__main__":
