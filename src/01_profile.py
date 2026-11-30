@@ -41,93 +41,106 @@ MARKER = r"\s+(\d+/?\*{0,2}|\*{1,2}|a)$"   # PSA's footnote markers at the end o
 
 def main():
     # Build guide, Step 1: print each profile item listed above.
-    # File list
-    for f in sorted(os.listdir(RAW)):
-        path = os.path.join(RAW, f)
-        print(f"{f}: {os.path.getsize(path):,} bytes")
+    # Files
+    print("FILES")
+    for name in sorted(os.listdir(RAW)):
+        path = os.path.join(RAW, name)
+        print(f"{name}: {os.path.getsize(path):,} bytes")
 
     # PSA
-    with open(os.path.join(RAW, CSV), "rb") as f:
-        raw = f.read()
+    print("\nPSA")
+    with open(os.path.join(RAW, CSV), "rb") as csv_file:
+        csv_bytes = csv_file.read()
     try:
-        raw.decode("utf-8")
+        csv_bytes.decode("utf-8")
         print(f"{CSV} decodes as UTF-8")
     except UnicodeDecodeError as err:
-        print(f"{CSV} is not UTF-8: fails at position {err.start} near {raw[err.start-10:err.start+10]!r}")
-    p = pd.read_csv(os.path.join(RAW, CSV), encoding="latin-1")
-    print(p.shape)
-    print(p.columns.tolist())
-    
+        print(f"{CSV} is not UTF-8: fails at position {err.start} near {csv_bytes[err.start-10:err.start+10]!r}")
+    psa = pd.read_csv(os.path.join(RAW, CSV), encoding="latin-1")
+    print(f"Rows: {psa.shape[0]:,}, columns: {psa.shape[1]}")
+    print(f"Column names: {psa.columns.tolist()}")
+
     # Levels from the leading dots in the label column
-    p.columns = ["label", "population"]
-    p["dots"] = p["label"].str.len() - p["label"].str.lstrip(".").str.len()
-    print(p["dots"].value_counts().sort_index().to_dict())
+    psa.columns = ["label", "population"]
+    psa["dots"] = psa["label"].str.len() - psa["label"].str.lstrip(".").str.len()
+    print(f"Levels (leading dots): {psa['dots'].value_counts().sort_index().to_dict()}")
 
     # Footnote markers at the end of the labels
-    p["text"] = p["label"].str.lstrip(".")
-    p["marker"] = p["text"].str.extract(MARKER)[0]
-    print(p["marker"].value_counts().sort_index().to_dict())
+    psa["text"] = psa["label"].str.lstrip(".")
+    psa["marker"] = psa["text"].str.extract(MARKER)[0]
+    print(f"Footnote markers: {psa['marker'].value_counts().sort_index().to_dict()}")
 
-    # Totals and the smallest and largest entries
-    # National total, sum of regions, difference, sum of four-dot entries
-    national_total = p.loc[p["dots"] == 0, "population"].iloc[0]
-    region_total = p.loc[p["dots"] == 2, "population"].sum()
-    difference = national_total - region_total
-    four_dot_total = p.loc[p["dots"] == 4, "population"].sum()
-    four_dot_entries = p.loc[p["dots"] == 4, ["text", "population"]].sort_values("population")
-    smallest = four_dot_entries.head(3)
-    largest = four_dot_entries.tail(3).iloc[::-1]  # reverse the order of the last three rows to show largest first
-    print(f"Summary of Total Values:\n National: {national_total:,}\n Regional: {region_total:,}\n Difference: {difference:,}\n Entries (Four Dots): {four_dot_total:,}")
-    print(f"Smallest Four-Dot Entries:\n{smallest.to_string(index=False)}")
-    print(f"Largest Four-Dot Entries:\n{largest.to_string(index=False)}")
+    # Totals, then the smallest and largest four-dot entries
+    national_total = psa.loc[psa["dots"] == 0, "population"].iloc[0]
+    regional_total = psa.loc[psa["dots"] == 2, "population"].sum()
+    difference = national_total - regional_total
+    entry_total = psa.loc[psa["dots"] == 4, "population"].sum()
+    entries = psa.loc[psa["dots"] == 4, ["text", "population"]].sort_values("population")
+    smallest = entries.head(3)
+    largest = entries.tail(3).iloc[::-1]  # reverse the last three rows to show the largest first
+    print(f"National total: {national_total:,}")
+    print(f"Regional total: {regional_total:,}")
+    print(f"Difference: {difference:,}")
+    print(f"Entry total (four dots): {entry_total:,}")
+    print(f"Smallest entries:\n{smallest.to_string(index=False)}")
+    print(f"Largest entries:\n{largest.to_string(index=False)}")
 
     # PX file: source and last update
-    with open(os.path.join(RAW, PX), "r", encoding="latin-1") as f:
-        px = f.read()
-    result_source = re.search(r'SOURCE="([^"]*)"', px).group(1)
-    print(f"{PX} SOURCE: {result_source}")
-    result_last_updated = re.search(r'LAST-UPDATED="([^"]*)"', px).group(1)
-    print(f"{PX} LAST-UPDATED: {result_last_updated}")
+    with open(os.path.join(RAW, PX), "r", encoding="latin-1") as px_file:
+        px_text = px_file.read()
+    px_source = re.search(r'SOURCE="([^"]*)"', px_text).group(1)
+    px_updated = re.search(r'LAST-UPDATED="([^"]*)"', px_text).group(1)
+    print(f"PX source: {px_source}")
+    print(f"PX last updated: {px_updated}")
 
-    # GeoNames
-    with zipfile.ZipFile(os.path.join(RAW, ZIP)) as z: # This will list the files inside the zip with sizes and dates
+    # GeoNames: files inside the zip, then the place names
+    print("\nGEONAMES")
+    with zipfile.ZipFile(os.path.join(RAW, ZIP)) as z:
         for info in z.infolist():
             print(f"{info.filename}: {info.file_size:,} bytes, modified on {info.date_time[:3]}")
-        with z.open("PH.txt") as f:
-            ph = pd.read_csv(f, sep="\t", header=None, names=COLS, dtype=str, keep_default_na=False, quoting=3)
-    print(ph.shape)
-    # Filtering out administrative levels based on feature_code
-    adm_counts = ph["feature_code"][ph["feature_code"].isin(["ADM1", "ADM2", "ADM3"])].value_counts().sort_index()
-    print(f"Counts of ADM1, ADM2, and ADM3 rows:\n{adm_counts.to_dict()}")
-    # Latest modification date
-    last_mod_date = ph["modification_date"].max()
-    print(f"Latest modification date in PH.txt: {last_mod_date}")
+        with z.open("PH.txt") as places_file:
+            places = pd.read_csv(places_file, sep="\t", header=None, names=COLS, dtype=str, keep_default_na=False, quoting=3)
+    print(f"Rows: {places.shape[0]:,}, columns: {places.shape[1]}")
 
-    # IBTrACS
-    # Read the units row (the file's second line) for SEASON, LAT, LON, USA_WIND and TOKYO_WIND
+    # Administrative levels from feature_code
+    is_adm = places["feature_code"].isin(["ADM1", "ADM2", "ADM3"])
+    adm_counts = places.loc[is_adm, "feature_code"].value_counts().sort_index()
+    print(f"ADM rows: {adm_counts.to_dict()}")
+
+    # Latest modification date
+    latest_modified = places["modification_date"].max()
+    print(f"Latest modification date: {latest_modified}")
+
+    # IBTrACS: column count and units row (the file's second line)
+    print("\nIBTRACS")
     units = pd.read_csv(TRACKS, nrows=1)
     print(f"Columns: {len(units.columns)}")
     print(f"Units: {units.loc[0, ['SEASON', 'LAT', 'LON', 'USA_WIND', 'TOKYO_WIND']].to_dict()}")
 
-    # Read the tracks, then counting rows, storms (SID) and track types
+    # Rows, storms (SID), seasons and track types
     tracks = pd.read_csv(TRACKS, skiprows=[1], usecols=TRACK_COLS, keep_default_na=False, na_values=[" ", ""], low_memory=False)
-    print(f"Total rows: {len(tracks):,}")
-    print(f"Unique storms (SID): {tracks['SID'].nunique():,}")
-    print(f"First season: {tracks['SEASON'].min()}, last season: {tracks['SEASON'].max()}")
-    print(f"Rows per track type:\n{tracks['TRACK_TYPE'].value_counts().to_dict()}")
+    print(f"Rows: {len(tracks):,}, storms: {tracks['SID'].nunique():,}")
+    print(f"Seasons: {tracks['SEASON'].min()} to {tracks['SEASON'].max()}")
+    print(f"Rows by track type: {tracks['TRACK_TYPE'].value_counts().to_dict()}")
 
-    # Profile storms by season and track type for 2024 to 2026
+    # Storms by season and track type, 2024 to 2026
     for season in range(2024, 2027):
         season_tracks = tracks[tracks["SEASON"] == season]
         storm_counts = season_tracks.groupby("TRACK_TYPE")["SID"].nunique()
-        print(f"Storms in {season} by track type:\n{storm_counts.to_dict()}")
+        print(f"Storms in {season} by track type: {storm_counts.to_dict()}")
 
-    # Study period 1980 to 2024 for main tracks, rows and storms, then inside the box 0 to 30N and 105 to 145E
-    main_tracks = tracks[(tracks["SEASON"].between(1980, 2024)) & (tracks["TRACK_TYPE"] == "main")]
-    print(f"Main tracks from 1980 to 2024: {len(main_tracks):,} rows, {main_tracks['SID'].nunique():,} storms")
+    # Study period 1980 to 2024, main tracks, then the box 0 to 30N and 105 to 145E
+    main_tracks = tracks[tracks["SEASON"].between(1980, 2024) & (tracks["TRACK_TYPE"] == "main")]
     box_tracks = main_tracks[main_tracks["LAT"].between(0, 30) & main_tracks["LON"].between(105, 145)]
-    print(f"Main tracks in box around the Philippines (0-30N, 105-145E): {len(box_tracks):,} rows, {box_tracks['SID'].nunique():,} storms")
-    print(f"Share with USA_WIND: {box_tracks['USA_WIND'].notna().mean() * 100:.1f}%, with TOKYO_WIND: {box_tracks['TOKYO_WIND'].notna().mean() * 100:.1f}%")
+    print(f"Main tracks, 1980 to 2024: {len(main_tracks):,} rows, {main_tracks['SID'].nunique():,} storms")
+    print(f"In the box (0 to 30N, 105 to 145E): {len(box_tracks):,} rows, {box_tracks['SID'].nunique():,} storms")
+    print(f"Points with USA_WIND: {box_tracks['USA_WIND'].notna().mean() * 100:.1f}%, with TOKYO_WIND: {box_tracks['TOKYO_WIND'].notna().mean() * 100:.1f}%")
+
+    # Points at 34 kt or more on USA_WIND, and how many are interpolated
+    strong_points = box_tracks[box_tracks["USA_WIND"] >= 34]
+    interpolated_points = strong_points[strong_points["IFLAG"].str[0] == "P"]
+    print(f"At 34 kt or more: {len(strong_points):,} points, {strong_points['SID'].nunique():,} storms")
+    print(f"Interpolated, of those: {len(interpolated_points):,} points, {interpolated_points['SID'].nunique():,} storms")
 
 
 if __name__ == "__main__":
