@@ -121,7 +121,13 @@ def main():
         season_tracks = tracks[tracks["SEASON"] == season]
         storm_counts = season_tracks.groupby("TRACK_TYPE")["SID"].nunique()
         print(f"Storms in {season} by track type:\n{storm_counts.to_dict()}")
-    
+
+    # Study period 1980 to 2024 for main tracks, rows and storms, then inside the box 0 to 30N and 105 to 145E
+    main_tracks = tracks[(tracks["SEASON"].between(1980, 2024)) & (tracks["TRACK_TYPE"] == "main")]
+    print(f"Main tracks from 1980 to 2024: {len(main_tracks):,} rows, {main_tracks['SID'].nunique():,} storms")
+    box_tracks = main_tracks[main_tracks["LAT"].between(0, 30) & main_tracks["LON"].between(105, 145)]
+    print(f"Main tracks in box around the Philippines (0-30N, 105-145E): {len(box_tracks):,} rows, {box_tracks['SID'].nunique():,} storms")
+    print(f"Share with USA_WIND: {box_tracks['USA_WIND'].notna().mean() * 100:.1f}%, with TOKYO_WIND: {box_tracks['TOKYO_WIND'].notna().mean() * 100:.1f}%")
 
 
 if __name__ == "__main__":
