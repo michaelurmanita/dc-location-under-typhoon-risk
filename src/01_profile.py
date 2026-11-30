@@ -116,6 +116,13 @@ def main():
     print(f"First season: {tracks['SEASON'].min()}, last season: {tracks['SEASON'].max()}")
     print(f"Rows per track type:\n{tracks['TRACK_TYPE'].value_counts().to_dict()}")
 
+    # Profile storms by season and track type for 2024 to 2026
+    for season in range(2024, 2027):
+        season_tracks = tracks[tracks["SEASON"] == season]
+        storm_counts = season_tracks.groupby("TRACK_TYPE")["SID"].nunique()
+        print(f"Storms in {season} by track type:\n{storm_counts.to_dict()}")
+    
+
 
 if __name__ == "__main__":
     main()
