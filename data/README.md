@@ -62,3 +62,28 @@ The choice depends on the three prices only through one ratio: the weighted km t
 ## Data quality notes
 
 <!-- Fill this in after Step 1 of the build guide: PSA's Latin-1 encoding and the byte that shows it; the levels in the leading dots and the footnote markers; the regions against the national total (the 1,708 people abroad); the GeoNames file without a header and its own region codes; the ten entries the name rule cannot match and the one left without a point; the IBTrACS units row and the blank-as-space fields; the provisional 2025 and 2026 tracks; the share of points with a USA_WIND and with a TOKYO_WIND; the interpolated 3-hourly points; the months of the qualifying points; the Metro Manila city points a few km apart whose pass counts differ by a storm or two; and any Step 2 rule you changed from the Definitions above. -->
+
+### PSA census table
+
+- Encoding: the CSV is not UTF-8. Decoding fails at byte position 164, on `\xf1`, the Latin-1 byte for the "ñ" in Las Piñas. I read the file as Latin-1.
+- Levels: leading dots in Geographic Location give the level: none for the country (1 row), two for a region (18) and four for a province, city or other entry (118).
+- Markers: some labels end with a footnote marker, such as `*` (13 labels) or `1/`. They must be removed before matching names.
+- Totals: the national total is 112,729,484 and the 18 regions sum to 112,727,776. The difference is 1,708. PSA's note says these are Filipinos in Philippine embassies, consulates and missions abroad. The 118 entries sum to the regional total.
+
+GeoNames
+Headers were set to None when using the pd.read_csv method, but there are supposed to be headers. The column names come from own idea of the context/value of each column. The area codes do not match the PSA's.
+
+IBTrACS
+Line 2 is the values of each column with their respective units of measurement (SEASON, LAT, LON, USA_WIND, TOKYO_WIND). The blanks are recorded/written as NA/NaN values.
+
+Provisional Tracks
+Tracking the storms did not end in 2024. The storms in 2025 and 2026 are still not yet finalized.
+
+Wind coverage
+I would use the USA_WIND column because most of the shares with the Philippine box is there.
+
+Interpolation
+16,332 points (975 storms) were discovered with interpolated, meaning that the US Agency intercepted these and recorded these themselves instead of the usual.
+
+Months
+Most amountful storm points belong to the month of August and September. (Consider UTC as to avoid time zone confusion)
