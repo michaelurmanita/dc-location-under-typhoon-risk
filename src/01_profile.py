@@ -141,6 +141,10 @@ def main():
     interpolated_points = strong_points[strong_points["IFLAG"].str[0] == "P"]
     print(f"At 34 kt or more: {len(strong_points):,} points, {strong_points['SID'].nunique():,} storms")
     print(f"Interpolated, of those: {len(interpolated_points):,} points, {interpolated_points['SID'].nunique():,} storms")
+    month_counts = strong_points["ISO_TIME"].str[5:7].astype(int).value_counts().sort_index()
+    print(f"Points by month (UTC): {month_counts.to_dict()}")
+    first_rows = box_tracks[['SID', 'SEASON', 'NAME', 'ISO_TIME', 'LAT', 'LON', 'USA_WIND', 'TOKYO_WIND', 'IFLAG']].head(3)
+    print(f"First rows of the box:\n{first_rows.to_string(index=False)}")
 
 
 if __name__ == "__main__":
