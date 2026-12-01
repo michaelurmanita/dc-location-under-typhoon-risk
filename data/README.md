@@ -70,20 +70,15 @@ The choice depends on the three prices only through one ratio: the weighted km t
 - Markers: some labels end with a footnote marker, such as `*` (13 labels) or `1/`. They must be removed before matching names.
 - Totals: the national total is 112,729,484 and the 18 regions sum to 112,727,776. The difference is 1,708. PSA's note says these are Filipinos in Philippine embassies, consulates and missions abroad. The 118 entries sum to the regional total.
 
-GeoNames
-Headers were set to None when using the pd.read_csv method, but there are supposed to be headers. The column names come from own idea of the context/value of each column. The area codes do not match the PSA's.
+### GeoNames
 
-IBTrACS
-Line 2 is the values of each column with their respective units of measurement (SEASON, LAT, LON, USA_WIND, TOKYO_WIND). The blanks are recorded/written as NA/NaN values.
+- `PH.txt` has no header row. The 19 column names come from GeoNames' readme.
+- It has 96,648 rows, including 17 ADM1, 87 ADM2 and 1,646 ADM3. PSA lists 18 regions, and GeoNames uses its own region codes, so the two need a mapping.
 
-Provisional Tracks
-Tracking the storms did not end in 2024. The storms in 2025 and 2026 are still not yet finalized.
+### IBTrACS
 
-Wind coverage
-I would use the USA_WIND column because most of the shares with the Philippine box is there.
-
-Interpolation
-16,332 points (975 storms) were discovered with interpolated, meaning that the US Agency intercepted these and recorded these themselves instead of the usual.
-
-Months
-Most amountful storm points belong to the month of August and September. (Consider UTC as to avoid time zone confusion)
+- Layout: the file has 174 columns. Its second line holds units (for example kts for USA_WIND), so I skip it. Missing values are written as a space and read as missing.
+- Provisional tracks: all 29 storms of 2024 are on main tracks. 2025 has 2 main storms and the rest provisional, and 2026 has no main storms. The study stops at 2024.
+- Wind coverage: 87.5% of the 60,715 points in the box have a USA_WIND and 54.3% have a TOKYO_WIND. The project uses USA_WIND.
+- Interpolation: 16,332 of the 33,234 points at 34 kt or more (49.1%) have P as the first character of IFLAG, meaning interpolated.
+- Months (UTC): the points at 34 kt or more are most frequent in September (6,218) and August (6,189), and least frequent in February (123). These count track points, not storms.
