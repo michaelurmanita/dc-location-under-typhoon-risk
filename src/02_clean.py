@@ -68,7 +68,10 @@ EARTH_KM = 6371.0
 
 def core_name(name):
     """The part of a name both sources share: no bracket at the end, no "Province of " or "City of " in front, no " City" at the end, lower case."""
-    pass
+    s = re.sub(r"\s*\(.*\)$", "", name)
+    s = re.sub(r"^(Province of|City of) ", "", s)
+    s = re.sub(r" City$", "", s)
+    return s.lower()
 
 
 def haversine_km(lat1, lon1, lat2, lon2):
