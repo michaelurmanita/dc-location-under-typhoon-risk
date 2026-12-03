@@ -75,8 +75,13 @@ def core_name(name):
 
 
 def haversine_km(lat1, lon1, lat2, lon2):
-    # Build guide, Step 2: great-circle km, working on single numbers and on numpy arrays.
-    pass
+    # Formula from https://en.wikipedia.org/wiki/Haversine_formula, with the Earth's radius in km. The inputs can be scalars or numpy arrays. We need this to get straight-line distances over the Earth's surface.
+    # Convert degrees to radians, compute the haversine, return km.
+    lat1, lon1, lat2, lon2 = np.radians(lat1), np.radians(lon1), np.radians(lat2), np.radians(lon2)
+    dlat, dlon = lat2 - lat1, lon2 - lon1
+    a = (np.sin(dlat / 2) ** 2) + np.cos(lat1) * np.cos(lat2) * (np.sin(dlon / 2) ** 2)
+    distance = 2 * EARTH_KM * np.arcsin(np.sqrt(a))
+    return distance
 
 
 def build_nodes():
