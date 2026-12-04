@@ -85,8 +85,14 @@ def haversine_km(lat1, lon1, lat2, lon2):
 
 
 def build_nodes():
-    # Build guide, Step 2, rules 1 to 9 (Project 40's): PSA entries, GeoNames rows, the rule match, the crosswalk; return the nodes.
-    pass
+    # Rule 1: read PSA, then split each label into level, text and footnote marker
+    psa = pd.read_csv(f"{RAW}/{CSV}", encoding="latin-1")
+    psa.columns = ["label", "population"]
+    psa["dots"] = psa["label"].str.len() - psa["label"].str.lstrip(".").str.len()
+    psa["text"] = psa["label"].str.lstrip(".")
+    psa["marker"] = psa["text"].str.extract(MARKER)[0].fillna("")
+    psa["text"] = psa["text"].str.replace(MARKER, "", regex=True).str.strip()
+    return psa
 
 
 def build_passes(n):
@@ -97,6 +103,8 @@ def build_passes(n):
 def main():
     # Build guide, Step 2: build_nodes(), build_passes(), the pass counts on each node (rule 13), write nodes.csv and passes.csv,
     # print the checkpoint counts.
+    psa = build_nodes()
+    print(psa[["text", "marker"]].head(8).to_string(index=False))
     pass
 
 
