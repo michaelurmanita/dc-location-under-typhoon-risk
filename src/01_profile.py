@@ -40,7 +40,6 @@ MARKER = r"\s+(\d+/?\*{0,2}|\*{1,2}|a)$"   # PSA's footnote markers at the end o
 
 
 def main():
-    # Build guide, Step 1: print each profile item listed above.
     # Files
     print("FILES")
     for name in sorted(os.listdir(RAW)):
