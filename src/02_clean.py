@@ -92,11 +92,14 @@ def build_nodes():
     psa["text"] = psa["label"].str.lstrip(".")
     psa["marker"] = psa["text"].str.extract(MARKER)[0].fillna("")
     psa["text"] = psa["text"].str.replace(MARKER, "", regex=True).str.strip()
+    
+    # Rule 1, continued: each row's region, from the last two-dot row above it
+    psa["region"] = psa["text"].where(psa["dots"] == 2).ffill().map(REGIONS)
+    print(f"PSA regions: {psa['region'].value_counts().sort_index().to_dict()}")
     return psa
 
 
 def build_passes(n):
-    # Build guide, Step 2, rules 10 to 12 (Project 41's): qualifying points, the distance matrix, the closest point per storm and node.
     pass
 
 
