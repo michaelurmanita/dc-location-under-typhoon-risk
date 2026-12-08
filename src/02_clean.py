@@ -59,6 +59,7 @@ ISLAND_GROUP = {"NCR": "Luzon", "CAR": "Luzon", "Region I": "Luzon", "Region II"
 GN_REGION = {"NCR": "NCR", "15": "CAR", "01": "Region I", "02": "Region II", "03": "Region III", "40": "Region IV-A", "41": "MIMAROPA",   # GeoNames admin1 code
              "05": "Region V", "06": "Region VI", "07": "Region VII", "08": "Region VIII", "09": "Region IX", "10": "Region X",          # to PSA region, read off
              "11": "Region XI", "12": "Region XII", "13": "Region XIII", "14": "BARMM"}                                                 # the 17 ADM1 names
+BRACKET = r"\s*\(.*\)$"                          # a bracket at the end of a PSA label
 FIRST, LAST = 1980, 2024                 # analysis seasons; 45 of them
 SEASONS = LAST - FIRST + 1
 TS_KT, TY_KT = 34, 64                    # tropical-storm and typhoon strength on USA_WIND (JTWC, 1-minute, knots)
@@ -68,7 +69,7 @@ EARTH_KM = 6371.0
 
 def core_name(name):
     """The part of a name both sources share: no bracket at the end, no "Province of " or "City of " in front, no " City" at the end, lower case."""
-    s = re.sub(r"\s*\(.*\)$", "", name)
+    s = re.sub(BRACKET, "", name)
     s = re.sub(r"^(Province of|City of) ", "", s)
     s = re.sub(r" City$", "", s)
     return s.lower()
@@ -98,6 +99,7 @@ def build_nodes():
 
     # Rule 2: the 118 four-dot entries, their name and whether each is a city
     e = psa[psa["dots"] == 4].copy()
+    e["name"] = e["text"].str.replace(BRACKET, "", regex=True)
     return e
 
 
