@@ -95,8 +95,10 @@ def build_nodes():
     
     # Rule 1, continued: each row's region, from the last two-dot row above it
     psa["region"] = psa["text"].where(psa["dots"] == 2).ffill().map(REGIONS)
-    print(f"PSA regions: {psa['region'].value_counts().sort_index().to_dict()}")
-    return psa
+
+    # Rule 2: the 118 four-dot entries, their name and whether each is a city
+    e = psa[psa["dots"] == 4].copy()
+    return e
 
 
 def build_passes(n):
@@ -106,9 +108,8 @@ def build_passes(n):
 def main():
     # Build guide, Step 2: build_nodes(), build_passes(), the pass counts on each node (rule 13), write nodes.csv and passes.csv,
     # print the checkpoint counts.
-    psa = build_nodes()
-    print(psa[["text", "marker"]].head(8).to_string(index=False))
-    pass
+    e = build_nodes()
+    print(e.head(8).to_string(index=False))
 
 
 if __name__ == "__main__":
