@@ -100,6 +100,7 @@ def build_nodes():
     # Rule 2: the 118 four-dot entries, their name and whether each is a city
     e = psa[psa["dots"] == 4].copy()
     e["name"] = e["text"].str.replace(BRACKET, "", regex=True)
+    e["is_city"] = (e["name"].str.startswith("City of ") | e["name"].str.endswith(" City"))
     return e
 
 
