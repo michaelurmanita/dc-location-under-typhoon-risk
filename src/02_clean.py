@@ -101,6 +101,13 @@ def build_nodes():
     e = psa[psa["dots"] == 4].copy()
     e["name"] = e["text"].str.replace(BRACKET, "", regex=True)
     e["is_city"] = (e["name"].str.startswith("City of ") | e["name"].str.endswith(" City"))
+    
+    # Rule 3: kind, set in order so each line can overwrite the one before; then the island group
+    e["kind"] = "province"
+    e.loc[e["is_city"], "kind"] = "huc"
+    e.loc[e["marker"].str.contains(r"\*\*", regex=True), "kind"] = "other"
+    e.loc[((e["region"] == "NCR") & e["is_city"]), "kind"] = "ncr_city"
+    e.loc[((e["region"] == "NCR") & ~e["is_city"]), "kind"] = "municipality"
     return e
 
 
