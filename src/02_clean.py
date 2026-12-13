@@ -123,7 +123,11 @@ def main():
     # Build guide, Step 2: build_nodes(), build_passes(), the pass counts on each node (rule 13), write nodes.csv and passes.csv,
     # print the checkpoint counts.
     e = build_nodes()
-    print(e.head(8).to_string(index=False))
+    print(f"Number of entries: {len(e)}")
+    print(f"Count per kind:\n{e['kind'].value_counts().to_dict()}")
+    print(f"Count per island group:\n{e['island_group'].value_counts().to_dict()}")
+    print(f"Missing regions: {e['region'].isna().mean()}")
+    print(f"Benguet's row:\n{e.loc[(e['name'] == 'Benguet'), ['name', 'region', 'kind', 'island_group', 'core']].to_string(index=False)}")
 
 
 if __name__ == "__main__":
