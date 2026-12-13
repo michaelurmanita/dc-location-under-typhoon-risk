@@ -109,7 +109,9 @@ def build_nodes():
     e.loc[((e["region"] == "NCR") & e["is_city"]), "kind"] = "ncr_city"
     e.loc[((e["region"] == "NCR") & ~e["is_city"]), "kind"] = "municipality"
     e["island_group"] = e["region"].map(ISLAND_GROUP)
-    print()
+
+    # Rule 4: the core name used to match GeoNames
+    e["core"] = e["name"].map(core_name)
     return e
 
 
