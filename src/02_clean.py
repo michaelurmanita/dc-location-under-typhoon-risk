@@ -108,6 +108,8 @@ def build_nodes():
     e.loc[e["marker"].str.contains(r"\*\*", regex=True), "kind"] = "other"
     e.loc[((e["region"] == "NCR") & e["is_city"]), "kind"] = "ncr_city"
     e.loc[((e["region"] == "NCR") & ~e["is_city"]), "kind"] = "municipality"
+    e["island_group"] = e["region"].map(ISLAND_GROUP)
+    print()
     return e
 
 
