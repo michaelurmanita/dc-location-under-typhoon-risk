@@ -120,6 +120,16 @@ def build_nodes():
     g = g[g["feature_code"].isin(["ADM2", "ADM3"])].copy()
     g["region"] = g["admin1_code"].map(GN_REGION)
     g["core"] = g["name"].map(core_name)
+
+    # Rule 6: a city looks among the ADM3 rows, anything else among the ADM2 rows; exactly one hit in the same region is a match
+    e["geonameid"] = ""
+    e["match_method"] = ""
+    for i, r in e.iterrows():
+        level = "ADM3" if r["is_city"] else "ADM2"
+        hits = g[(g["feature_code"] == level) & (g["region"] == r["region"]) & (g["core"] == r["core"])]
+        if len(hits) == 1:
+            e.loc[i, "geonameid"] = hits["geonameid"].iloc[0]
+            e.loc[i, "match_method"] = "rule"
     return e
 
 
@@ -136,6 +146,8 @@ def main():
     print(f"Count per island group:\n{e['island_group'].value_counts().to_dict()}")
     print(f"Missing regions: {e['region'].isna().sum()}")
     print(f"Benguet's row:\n{e.loc[(e['name'] == 'Benguet'), ['name', 'region', 'kind', 'island_group', 'core']].to_string(index=False)}")
+    print(f"Match methods:\n{e['match_method'].value_counts().to_dict()}")
+    print(f"Unmatched names: {e.loc[e['match_method'] == '', 'name'].tolist()}")
 
 
 if __name__ == "__main__":
