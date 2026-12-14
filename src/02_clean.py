@@ -112,6 +112,14 @@ def build_nodes():
 
     # Rule 4: the core name used to match GeoNames
     e["core"] = e["name"].map(core_name)
+
+    # Rule 5: GeoNames' ADM2 and ADM3 rows, each with its PSA region and core name
+    with zipfile.ZipFile(f"{RAW}/{ZIP}") as z:
+        with z.open("PH.txt") as places_file:
+            g = pd.read_csv(places_file, sep="\t", header=None, names=COLS, dtype=str, keep_default_na=False, quoting=3)
+    g = g[g["feature_code"].isin(["ADM2", "ADM3"])].copy()
+    g["region"] = g["admin1_code"].map(GN_REGION)
+    g["core"] = g["name"].map(core_name)
     return e
 
 
@@ -126,7 +134,7 @@ def main():
     print(f"Number of entries: {len(e)}")
     print(f"Count per kind:\n{e['kind'].value_counts().to_dict()}")
     print(f"Count per island group:\n{e['island_group'].value_counts().to_dict()}")
-    print(f"Missing regions: {e['region'].isna().mean()}")
+    print(f"Missing regions: {e['region'].isna().sum()}")
     print(f"Benguet's row:\n{e.loc[(e['name'] == 'Benguet'), ['name', 'region', 'kind', 'island_group', 'core']].to_string(index=False)}")
 
 
