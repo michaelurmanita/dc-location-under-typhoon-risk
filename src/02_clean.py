@@ -130,6 +130,11 @@ def build_nodes():
         if len(hits) == 1:
             e.loc[i, "geonameid"] = hits["geonameid"].iloc[0]
             e.loc[i, "match_method"] = "rule"
+
+    # Rule 7: the crosswalk settles exactly the entries the rule left; each manual id must name the GeoNames row it says
+    m = pd.read_csv(MANUAL, keep_default_na=False, dtype=str)
+    unmatched_names = e.loc[e["match_method"] == "", "name"].tolist()
+    assert sorted(unmatched_names) == sorted(m["psa_name"]), f"the rule leaves {sorted(unmatched_names)}, the crosswalk has {sorted(m['psa_name'])}"
     return e
 
 
