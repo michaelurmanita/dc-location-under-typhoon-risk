@@ -135,6 +135,12 @@ def build_nodes():
     m = pd.read_csv(MANUAL, keep_default_na=False, dtype=str)
     unmatched_names = e.loc[e["match_method"] == "", "name"].tolist()
     assert sorted(unmatched_names) == sorted(m["psa_name"]), f"the rule leaves {sorted(unmatched_names)}, the crosswalk has {sorted(m['psa_name'])}"
+    m = m[m["geonameid"] != ""].copy()
+    for i, r in m.iterrows():
+        same = (e["name"] == r["psa_name"])
+        e.loc[same, "geonameid"] = r["geonameid"]
+        e.loc[same, "match_method"] = "manual"
+        print(e.loc[e["match_method"] == "manual", ["name", "geonameid"]].to_string(index=False))
     return e
 
 
