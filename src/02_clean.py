@@ -136,11 +136,12 @@ def build_nodes():
     unmatched_names = e.loc[e["match_method"] == "", "name"].tolist()
     assert sorted(unmatched_names) == sorted(m["psa_name"]), f"the rule leaves {sorted(unmatched_names)}, the crosswalk has {sorted(m['psa_name'])}"
     m = m[m["geonameid"] != ""].copy()
+    gn_names = dict(zip(g["geonameid"], g["name"]))
     for i, r in m.iterrows():
         same = (e["name"] == r["psa_name"])
+        assert gn_names.get(r["geonameid"]) == r["geonames_name"], f"{r['psa_name']} crosswalks to {r['geonames_name']}, but GeoNames has {gn_names.get(r['geonameid'])}"
         e.loc[same, "geonameid"] = r["geonameid"]
         e.loc[same, "match_method"] = "manual"
-        print(e.loc[e["match_method"] == "manual", ["name", "geonameid"]].to_string(index=False))
     return e
 
 
