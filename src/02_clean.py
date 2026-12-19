@@ -142,6 +142,11 @@ def build_nodes():
         assert gn_names.get(r["geonameid"]) == r["geonames_name"], f"{r['psa_name']} crosswalks to {r['geonames_name']}, but GeoNames has {gn_names.get(r['geonameid'])}"
         e.loc[same, "geonameid"] = r["geonameid"]
         e.loc[same, "match_method"] = "manual"
+
+    # Rule 8: an entry still without an id is printed with its population and share, and left out
+    total = e["population"].sum()
+    for _, r in e[e["geonameid"] == ""].iterrows():
+        print(f"{r['name']} ({r['region']}): {r['population']:,} people, {r['population']/total:.2%} share of the {total:,} in PSA's regions")
     return e
 
 
