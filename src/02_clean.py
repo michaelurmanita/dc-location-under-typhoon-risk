@@ -166,14 +166,15 @@ def build_passes(n):
 def main():
     # Build guide, Step 2: build_nodes(), build_passes(), the pass counts on each node (rule 13), write nodes.csv and passes.csv,
     # print the checkpoint counts.
-    e = build_nodes()
-    print(f"Number of entries: {len(e)}")
-    print(f"Count per kind:\n{e['kind'].value_counts().to_dict()}")
-    print(f"Count per island group:\n{e['island_group'].value_counts().to_dict()}")
-    print(f"Missing regions: {e['region'].isna().sum()}")
-    print(f"Benguet's row:\n{e.loc[(e['name'] == 'Benguet'), ['name', 'region', 'kind', 'island_group', 'core']].to_string(index=False)}")
-    print(f"Match methods:\n{e['match_method'].value_counts().to_dict()}")
-    print(f"Unmatched names: {e.loc[e['match_method'] == '', 'name'].tolist()}")
+    n = build_nodes()
+    print(f"Number of nodes: {len(n)}")
+    print(f"Count per kind:\n{n['kind'].value_counts().to_dict()}")
+    print(f"Count per island group:\n{n['island_group'].value_counts().to_dict()}")
+    print(f"Missing regions: {n['region'].isna().sum()}")
+    print(f"Benguet's row:\n{n.loc[(n['name'] == 'Benguet'), ['name', 'region', 'kind', 'island_group', 'lat', 'lon', 'geonames_name']].to_string(index=False)}")
+    print(f"Match methods:\n{n['match_method'].value_counts().to_dict()}")
+    print(f"Population (2024) sum: {n['population_2024'].sum():,}")
+    print(n[['node_id', 'name', 'kind', 'region', 'island_group', 'population_2024', 'lat', 'lon', 'match_method', 'geonameid', 'geonames_name']].head(1))
 
 
 if __name__ == "__main__":
