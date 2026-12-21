@@ -147,7 +147,16 @@ def build_nodes():
     total = e["population"].sum()
     for _, r in e[e["geonameid"] == ""].iterrows():
         print(f"{r['name']} ({r['region']}): {r['population']:,} people, {r['population']/total:.2%} share of the {total:,} in PSA's regions")
-    return e
+
+    # Rule 9: the 117 nodes, with GeoNames' name and point, in PSA's order
+    points = g[["geonameid", "name", "latitude", "longitude"]].rename(columns={"name": "geonames_name"})
+    n = e[e["geonameid"] != ""].merge(points, on="geonameid", how="left")
+    n = n.rename(columns={"population": "population_2024", "latitude": "lat", "longitude": "lon"})
+    n["lat"] = n["lat"].astype(float)
+    n["lon"] = n["lon"].astype(float)
+    n["geonameid"] = n["geonameid"].astype(int)
+    n.insert(0, "node_id", range(len(n)))
+    return n
 
 
 def build_passes(n):
